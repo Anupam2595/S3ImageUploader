@@ -6,6 +6,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.util.List;
+
 @RestController
 @RequestMapping("/img")
 public class ImageController {
@@ -22,7 +24,7 @@ public class ImageController {
     }
 
     @GetMapping("/listImages")
-    public ResponseEntity<String> listImages(){
-        return ResponseEntity.ok("Image Listed");
+    public ResponseEntity<List<String>> listImages(){
+        return ResponseEntity.ok(imageService.allFiles());
     }
 }

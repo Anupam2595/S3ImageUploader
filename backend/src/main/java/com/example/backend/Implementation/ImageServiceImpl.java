@@ -6,8 +6,14 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 import software.amazon.awssdk.core.sync.RequestBody;
 import software.amazon.awssdk.services.s3.S3Client;
+import software.amazon.awssdk.services.s3.model.GetObjectRequest;
 import software.amazon.awssdk.services.s3.model.PutObjectRequest;
+import software.amazon.awssdk.services.s3.presigner.S3Presigner;
+import software.amazon.awssdk.services.s3.presigner.model.GetObjectPresignRequest;
+import software.amazon.awssdk.services.s3.presigner.model.PresignedGetObjectRequest;
 
+import java.time.Duration;
+import java.util.Date;
 import java.util.List;
 import java.util.UUID;
 
@@ -18,9 +24,12 @@ public class ImageServiceImpl implements ImageService {
 
     private final S3Client s3Client;
 
-    public ImageServiceImpl(@Value("${app.s3.bucket}") String bucketName, S3Client s3Client) {
+    private final S3Presigner s3Presigner;
+
+    public ImageServiceImpl(@Value("${app.s3.bucket}") String bucketName, S3Client s3Client, S3Presigner s3Presigner) {
         this.bucketName = bucketName;
         this.s3Client = s3Client;
+        this.s3Presigner = s3Presigner;
     }
 
 
@@ -48,7 +57,7 @@ try {
                     file.getInputStream(), file.getSize()
             )
     );
-    return newFileName;
+    return preSignedUrl(newFileName);
 }catch (Exception e){
     throw new RuntimeException("Failed to upload image");
 }
@@ -61,8 +70,22 @@ try {
     }
 
     @Override
-    public String preSignedUrl() {
-        return "";
+    public String preSignedUrl(String fileName) {
+
+        GetObjectRequest getObjectRequest = GetObjectRequest.builder()
+                .bucket(bucketName)
+                .key(fileName)
+                .build();
+
+        GetObjectPresignRequest getObjectPresignRequest= GetObjectPresignRequest.builder()
+                .getObjectRequest(getObjectRequest)
+                .signatureDuration(Duration.ofHours(3))
+                .build();
+
+        PresignedGetObjectRequest presignedGetObjectRequest
+                = s3Presigner.presignGetObject(getObjectPresignRequest);
+
+        return presignedGetObjectRequest.url().toString();
     }
 
 

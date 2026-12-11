@@ -12,7 +12,7 @@ public interface ImageService {
 
     List<String> allFiles();
 
-    String preSignedUrl();
+    String preSignedUrl(String fileName);
 
 
 }
