@@ -7,7 +7,9 @@ import org.springframework.web.multipart.MultipartFile;
 import software.amazon.awssdk.core.sync.RequestBody;
 import software.amazon.awssdk.services.s3.S3Client;
 import software.amazon.awssdk.services.s3.model.GetObjectRequest;
+import software.amazon.awssdk.services.s3.model.ListObjectsV2Request;
 import software.amazon.awssdk.services.s3.model.PutObjectRequest;
+import software.amazon.awssdk.services.s3.model.S3Object;
 import software.amazon.awssdk.services.s3.presigner.S3Presigner;
 import software.amazon.awssdk.services.s3.presigner.model.GetObjectPresignRequest;
 import software.amazon.awssdk.services.s3.presigner.model.PresignedGetObjectRequest;
@@ -66,7 +68,17 @@ try {
 
     @Override
     public List<String> allFiles() {
-        return List.of();
+        ListObjectsV2Request listObjectsV2Request=
+                ListObjectsV2Request.builder()
+                .bucket(bucketName)
+                .build();
+
+        return s3Client.listObjectsV2Paginator(listObjectsV2Request)
+                .contents()
+                .stream()
+                .map(S3Object::key)
+                .map(this::preSignedUrl)
+                .toList();
     }
 
     @Override
