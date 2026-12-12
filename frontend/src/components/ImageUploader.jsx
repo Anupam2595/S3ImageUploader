@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState,useEffect,useRef } from "react";
 
 import axios from "axios";
 
@@ -14,6 +14,19 @@ export default function ImageUploader() {
 
     const [uploadedSrc, setUploadedSrc] = useState(null);
 
+
+    const ref = useRef(null);
+
+    useEffect(() => {getFiles()},[]);
+
+    const getFiles = () => {
+        axios.get("http://localhost:2020/img/listImages").then((res)=>{
+            console.log(res.data);
+            setFiles(res.data);
+        }).catch((err)=>{
+            console.error(err);
+        });
+    };
 
   const handleFileChange = (event) => {
     const file = event.target.files[0];
@@ -40,6 +53,7 @@ axios.post("http://localhost:2020/img/upload",data).then((res)=>{
 
   setUploadedSrc(res.data);
   setMessage(true);
+  getFiles();
 
 }).catch((err)=>{
   console.log(err);
@@ -53,8 +67,15 @@ axios.post("http://localhost:2020/img/upload",data).then((res)=>{
   };
 
 
+  const resetHandler = (event) => {
+    ref.current.value = null;
+    setSelectedFile(null);
+    setMessage(false);
+    setUploadedSrc(null);
+  }
+
   return (
-    <div className="main flex justify-center">
+    <div className="main flex-col items-center justify-center">
       <div className="rounded card w-1/3 border shadow m-4 p-4 bg-gray-100">
         <h1 className="text-2xl font-bold">Image Uploader</h1>
         <div className="form_container mt-3">
@@ -67,7 +88,10 @@ axios.post("http://localhost:2020/img/upload",data).then((res)=>{
               
               <div className="feild_container text-center mt-3">
               <button type="submit" className="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-3 rounded">Upload</button>
-              <button type="reset" className="bg-orange-500 hover:bg-orange-700 text-white font-bold py-2 px-3 rounded">clear</button>
+              <button type="reset"
+              ref={ref}
+              onClick={resetHandler}
+               className="bg-orange-500 hover:bg-orange-700 text-white font-bold py-2 px-3 rounded">clear</button>
               </div>
             </form>
         </div>
@@ -100,6 +124,20 @@ message && (
        }
 
       </div>
+
+
+
+{/* {uploaded image section} */}
+
+
+
+    <div className="mt-5 px-4 justify-center flex-wrap gap-3">{
+files.map((img) => (
+    <img key={img} className="w-1/4h-{200px} m-2 shadow rounded" src={img} alt="" />
+))
+    }</div>
+
+
     </div>
   )
 }
