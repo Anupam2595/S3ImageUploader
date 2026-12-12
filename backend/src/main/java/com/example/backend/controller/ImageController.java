@@ -10,6 +10,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/img")
+@CrossOrigin("http://localhost:5173")
 public class ImageController {
 
     private final ImageService imageService;
@@ -19,7 +20,7 @@ public class ImageController {
     }
 
     @PostMapping("/upload")
-    public ResponseEntity<String> uploadImage(@RequestParam("image") MultipartFile file){
+    public ResponseEntity<String> uploadImage(@RequestParam MultipartFile file){
         return ResponseEntity.ok(imageService.uploadImage(file));
     }
 
