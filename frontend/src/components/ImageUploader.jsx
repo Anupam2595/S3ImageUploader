@@ -12,6 +12,9 @@ export default function ImageUploader() {
     
     const[uploading, setUploading] = useState(false);
 
+    const [uploadedSrc, setUploadedSrc] = useState(null);
+
+
   const handleFileChange = (event) => {
     const file = event.target.files[0];
     console.log(file);
@@ -29,13 +32,20 @@ event.preventDefault();
 const data = new FormData();
 data.append("file", selectedFile);
 
+setUploading(true);
+
 if(selectedFile){
 axios.post("http://localhost:2020/img/upload",data).then((res)=>{
   console.log(res.data);
+
+  setUploadedSrc(res.data);
+  setMessage(true);
+
 }).catch((err)=>{
   console.log(err);
 }).finally(()=>{
   console.log("Upload process completed");
+  setUploading(false);
 })
   }else{
     alert("Please select a valid image file (JPEG, PNG, JPG)");
@@ -61,6 +71,34 @@ axios.post("http://localhost:2020/img/upload",data).then((res)=>{
               </div>
             </form>
         </div>
+
+
+{
+
+    /* uploading text and loader */
+uploading && ( 
+    <div className="uploading text-center mt-3">
+        <h1>Uploading...</h1>
+    </div>
+)
+}
+
+
+{ /* success image upload message */
+message && (
+   <div className="rounded-md bg-green-100 px-4 py-3 text-sm font-medium text-green-700">
+  Image uploaded successfully!
+</div>
+)
+}
+
+{ /* uploaded image view */
+        <div className="uploaded_view">
+            <img className="w-full object-contain mt-5 rounded" src={uploadedSrc} alt="" />
+        </div>
+
+       }
+
       </div>
     </div>
   )
